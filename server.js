@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT_DIR = __dirname;
-const CODEFY_BASE_URL = "https://usecodefy.com/api/v1/gateway";
+const FASTSOFT_BASE_URL = "https://api.fastsoftbrasil.com/api/user";
 
 // Carrega variáveis de .env se existir (sem dependências externas)
 function loadEnv() {
@@ -26,10 +26,8 @@ function loadEnv() {
 loadEnv();
 
 const PORT = Number(process.env.PORT || 3000);
-const CODEFY_PUBLIC_KEY =
-  process.env.CODEFY_PUBLIC_KEY || "cfy_pk_67837c2330f6a9b7638e835ea9";
-const CODEFY_SECRET_KEY =
-  process.env.CODEFY_SECRET_KEY || "cfy_sk_d2a6f3f7af90f197aa0255e2fa02db1f011314";
+const FASTSOFT_SECRET_KEY =
+  process.env.FASTSOFT_SECRET_KEY || "sk_9fdaf200d6b7cc352fad24d703779cdcc5df2a7d";
 
 // Catálogo canônico no servidor (preços em centavos) para evitar manipulação no front-end
 const CATALOG = {
@@ -96,45 +94,68 @@ function readJsonBody(req) {
   });
 }
 
-function getCodefyHeaders() {
-  if (!CODEFY_PUBLIC_KEY || !CODEFY_SECRET_KEY) {
+function getFastsoftAuthHeader() {
+  if (!FASTSOFT_SECRET_KEY) {
     return null;
   }
-  return {
-    "x-public-key": CODEFY_PUBLIC_KEY,
-    "x-secret-key": CODEFY_SECRET_KEY,
-    "Content-Type": "application/json",
-    Accept: "application/json"
-  };
+  const token = Buffer.from(`x:${FASTSOFT_SECRET_KEY}`).toString("base64");
+  return `Basic ${token}`;
 }
 
 function onlyDigits(str) {
   return String(str || "").replace(/\D/g, "");
 }
 
-function extractPixFields(tx) {
+function extractFastsoftError(data, fallbackMsg) {
+  const refusedRaw = data?.error?.refusedReason || data?.data?.refusedReason;
+  if (refusedRaw) {
+    try {
+      const parsed = JSON.parse(refusedRaw);
+      if (parsed?.message) return parsed.message;
+    } catch {
+      return String(refusedRaw);
+    }
+  }
+  if (Array.isArray(data?.message)) {
+    return data.message.join(" | ");
+  }
+  return data?.message || fallbackMsg;
+}
+
+function extractPixFields(txData) {
+  const pixObj = txData?.pix || {};
+  const rawQr = String(pixObj.qrcode || pixObj.qrCode || "");
+  const isBase64Img = rawQr.startsWith("data:image") || rawQr.startsWith("iVBOR");
+
   const copyPaste =
-    tx?.pix_code ||
-    tx?.qr_code ||
-    tx?.qrcode ||
-    tx?.copy_paste ||
-    tx?.emv ||
+    pixObj.emv ||
+    pixObj.copyPaste ||
+    pixObj.copy_paste ||
+    (!isBase64Img && rawQr ? rawQr : "") ||
+    txData?.qr_code ||
+    txData?.pix_code ||
     "";
+
   const qrCodeImage =
-    tx?.qr_code_url ||
-    tx?.qrcode_url ||
-    tx?.qr_code_base64 ||
-    "";
-  const expiresAt = tx?.expires_at || null;
+    pixObj.url ||
+    pixObj.qrcodeUrl ||
+    (isBase64Img
+      ? rawQr.startsWith("data:image")
+        ? rawQr
+        : `data:image/png;base64,${rawQr}`
+      : "");
+
+  const expiresAt = pixObj.expirationDate || pixObj.expires_at || txData?.expirationDate || null;
   return { copyPaste, qrCodeImage, expiresAt };
 }
 
 async function handleCreatePixCharge(req, res) {
-  const headers = getCodefyHeaders();
-  if (!headers) {
+  const authHeader = getFastsoftAuthHeader();
+  if (!authHeader) {
     return sendJson(res, 500, {
       success: false,
-      message: "Chaves da CodeFy não configuradas no servidor."
+      message:
+        "Secret Key da FastSoft Brasil não configurada no servidor. Defina FASTSOFT_SECRET_KEY no arquivo .env."
     });
   }
 
@@ -151,16 +172,21 @@ async function handleCreatePixCharge(req, res) {
   }
 
   // Valida e calcula itens usando o catálogo do servidor
-  let totalCents = 0;
-  const descriptions = [];
+  let totalAmount = 0;
+  const orderItems = [];
   for (const item of items) {
     const product = CATALOG[item.id];
     const qty = Number(item.qty);
     if (!product || !Number.isInteger(qty) || qty < 1) {
       return sendJson(res, 400, { success: false, message: "Item inválido no pedido." });
     }
-    totalCents += product.unitPriceCents * qty;
-    descriptions.push(`${qty}x ${product.name}`);
+    totalAmount += product.unitPriceCents * qty;
+    orderItems.push({
+      title: product.name,
+      quantity: qty,
+      unitPrice: product.unitPriceCents,
+      tangible: true
+    });
   }
 
   const cpf = onlyDigits(customer?.tax_id);
@@ -189,31 +215,46 @@ async function handleCreatePixCharge(req, res) {
     });
   }
 
-  const totalReais = Number((totalCents / 100).toFixed(2));
   const txPayload = {
-    amount: totalReais,
-    description: descriptions.join(", ").slice(0, 200),
+    amount: totalAmount,
+    currency: "BRL",
+    paymentMethod: "PIX",
     customer: {
       name: String(customer.name).trim(),
-      cpf,
       email: String(customer.email).trim(),
       phone: phone || "11999999999",
+      document: {
+        type: cpf.length === 14 ? "CNPJ" : "CPF",
+        number: cpf
+      }
+    },
+    items: orderItems,
+    shipping: {
+      fee: 0,
       address: {
         street: String(address.street).trim(),
-        number: String(address.number).trim(),
+        streetNumber: String(address.number).trim(),
         complement: address.complement ? String(address.complement).trim() : "",
+        zipCode,
         neighborhood: String(address.neighborhood).trim(),
         city: String(address.city).trim(),
         state,
-        zip: zipCode
+        country: "BR"
       }
+    },
+    pix: {
+      expiresInDays: 1
     }
   };
 
   try {
-    const apiRes = await fetch(`${CODEFY_BASE_URL}/pix/receive`, {
+    const apiRes = await fetch(`${FASTSOFT_BASE_URL}/transactions`, {
       method: "POST",
-      headers,
+      headers: {
+        Authorization: authHeader,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
       body: JSON.stringify(txPayload)
     });
 
@@ -225,27 +266,29 @@ async function handleCreatePixCharge(req, res) {
       data = {};
     }
 
-    if (!apiRes.ok || data?.success === false) {
+    const tx = data?.data || data;
+    const txStatus = String(tx?.status || "").toLowerCase();
+
+    if (!apiRes.ok || txStatus === "refused") {
       const fallbackMsg =
         apiRes.status >= 500
-          ? `Servidor da CodeFy temporariamente indisponível (HTTP ${apiRes.status}). Tente novamente em alguns minutos.`
-          : "Erro ao criar cobrança Pix na CodeFy.";
-      return sendJson(res, apiRes.status || 502, {
+          ? `Servidor da FastSoft Brasil temporariamente indisponível (HTTP ${apiRes.status}). Tente novamente em alguns minutos.`
+          : "Erro ao criar cobrança Pix na FastSoft Brasil.";
+      return sendJson(res, apiRes.ok ? 400 : apiRes.status, {
         success: false,
-        message: data?.error || data?.message || data?.detail || fallbackMsg,
-        error: data?.error || "CODEFY_ERROR",
+        message: extractFastsoftError(data, fallbackMsg),
+        error: data?.error || "FASTSOFT_ERROR",
         details: data
       });
     }
 
-    const tx = data?.transaction || data?.data || data;
     const pix = extractPixFields(tx);
 
     return sendJson(res, 200, {
       success: true,
       charge: {
         id: tx.id,
-        status: String(tx.status || "pending").toLowerCase(),
+        status: txStatus,
         amount: tx.amount,
         pix
       }
@@ -253,33 +296,36 @@ async function handleCreatePixCharge(req, res) {
   } catch (err) {
     return sendJson(res, 502, {
       success: false,
-      message: "Falha de comunicação com a API da CodeFy.",
+      message: "Falha de comunicação com a API da FastSoft Brasil.",
       error: err.message
     });
   }
 }
 
 async function handleGetPixCharge(req, res, chargeId) {
-  const headers = getCodefyHeaders();
-  if (!headers) {
+  const authHeader = getFastsoftAuthHeader();
+  if (!authHeader) {
     return sendJson(res, 500, {
       success: false,
-      message: "Chaves da CodeFy não configuradas no servidor."
+      message: "Secret Key da FastSoft Brasil não configurada no servidor."
     });
   }
 
   try {
-    const apiRes = await fetch(`${CODEFY_BASE_URL}/transactions/${encodeURIComponent(chargeId)}`, {
-      headers
+    const apiRes = await fetch(`${FASTSOFT_BASE_URL}/transactions/${encodeURIComponent(chargeId)}`, {
+      headers: {
+        Authorization: authHeader,
+        Accept: "application/json"
+      }
     });
     const data = await apiRes.json().catch(() => ({}));
-    if (!apiRes.ok || data?.success === false) {
-      return sendJson(res, apiRes.status || 502, {
+    if (!apiRes.ok) {
+      return sendJson(res, apiRes.status, {
         success: false,
-        message: data?.error || data?.message || "Erro ao consultar cobrança."
+        message: extractFastsoftError(data, "Erro ao consultar cobrança.")
       });
     }
-    const tx = data?.transaction || data?.data || data;
+    const tx = data?.data || data;
     return sendJson(res, 200, {
       success: true,
       charge: {
