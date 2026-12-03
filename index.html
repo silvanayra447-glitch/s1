@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Barra de aviso -->
@@ -178,7 +178,7 @@
     <div class="checkout-header">
       <div>
         <span class="eyebrow">Checkout Seguro</span>
-        <h2 id="checkoutTitle">Finalizar Pedido no Pix</h2>
+        <h2 id="checkoutTitle">Finalizar Pedido</h2>
       </div>
       <button class="close-btn" id="closeCheckoutBtn" aria-label="Fechar checkout">✕</button>
     </div>
@@ -188,7 +188,7 @@
       <div class="step-line"></div>
       <div class="step-pill" data-step-indicator="2"><span>2</span> Endereço</div>
       <div class="step-line"></div>
-      <div class="step-pill" data-step-indicator="3"><span>3</span> Pix</div>
+      <div class="step-pill" data-step-indicator="3"><span>3</span> Pagamento</div>
     </div>
 
     <div class="checkout-body">
@@ -258,34 +258,100 @@
             ← Voltar
           </button>
           <button type="submit" class="btn btn-primary" id="generatePixBtn">
-            Ir para Pagamento Pix ⚡
+            Ir para Pagamento →
           </button>
         </div>
       </form>
 
-      <!-- Etapa 3: Pagamento Pix -->
+      <!-- Etapa 3: Pagamento (Pix ou Cartão de Crédito) -->
       <div class="checkout-step" id="step3Pix" data-step="3">
         <div class="pix-summary">
-          <span>Total a pagar no Pix:</span>
+          <span>Total do pedido:</span>
           <strong id="pixOrderTotal">R$ 0,00</strong>
         </div>
 
-        <div class="pix-status pending" id="pixStatusBadge">
-          ⏳ Aguardando pagamento via Pix...
+        <div class="pay-method-list" id="payMethodList">
+          <button type="button" class="pay-method-card active" data-pay-method="pix" id="choosePixBtn">
+            <span class="pay-method-icon">⚡</span>
+            <span class="pay-method-text">
+              <strong>Pix</strong>
+              <small>Aprovação imediata na hora</small>
+            </span>
+          </button>
+          <button type="button" class="pay-method-card" data-pay-method="card" id="chooseCardBtn">
+            <span class="pay-method-icon">💳</span>
+            <span class="pay-method-text">
+              <strong>Cartão de Crédito</strong>
+              <small>Parcele sua compra</small>
+            </span>
+          </button>
         </div>
 
-        <div class="pix-qr-box" id="pixQrBox">
-          <img id="pixQrImage" alt="QR Code Pix" hidden />
-          <div class="pix-loading" id="pixLoading">Gerando cobrança Pix...</div>
-        </div>
+        <!-- Painel Pix -->
+        <div id="pixPaymentPanel">
+          <div class="pix-status pending" id="pixStatusBadge">
+            ⏳ Aguardando pagamento via Pix...
+          </div>
 
-        <div class="pix-copy-box" id="pixCopyBox" hidden>
-          <label for="pixCopyPaste">Pix Copia e Cola</label>
-          <div class="pix-copy-row">
-            <input type="text" id="pixCopyPaste" readonly />
-            <button type="button" class="btn btn-blue" id="copyPixBtn">Copiar</button>
+          <div class="pix-qr-box" id="pixQrBox">
+            <img id="pixQrImage" alt="QR Code Pix" hidden />
+            <div class="pix-loading" id="pixLoading">Gerando cobrança Pix...</div>
+          </div>
+
+          <div class="pix-copy-box" id="pixCopyBox" hidden>
+            <label for="pixCopyPaste">Pix Copia e Cola</label>
+            <div class="pix-copy-row">
+              <input type="text" id="pixCopyPaste" readonly />
+              <button type="button" class="btn btn-blue" id="copyPixBtn">Copiar</button>
+            </div>
           </div>
         </div>
+
+        <!-- Painel Cartão de Crédito -->
+        <form id="cardPaymentPanel" class="card-payment-panel" hidden novalidate>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="cardNumber">Número do cartão *</label>
+              <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" required />
+            </div>
+            <div class="form-group full">
+              <label for="cardHolder">Nome impresso no cartão *</label>
+              <input type="text" id="cardHolder" placeholder="COMO ESTÁ NO CARTÃO" required />
+            </div>
+            <div class="form-group">
+              <label for="cardExpiry">Validade *</label>
+              <input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5" inputmode="numeric" required />
+            </div>
+            <div class="form-group">
+              <label for="cardCvv">CVV *</label>
+              <input type="text" id="cardCvv" placeholder="123" maxlength="4" inputmode="numeric" required />
+            </div>
+            <div class="form-group full">
+              <label for="cardInstallments">Parcelas</label>
+              <select id="cardInstallments">
+                <option value="1">1x sem juros</option>
+                <option value="2">2x sem juros</option>
+                <option value="3">3x sem juros</option>
+                <option value="4">4x</option>
+                <option value="5">5x</option>
+                <option value="6">6x</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-error-box" id="cardErrorBox" hidden>
+            <p class="card-error-text" id="cardErrorText">
+              ❌ Não foi possível concluir o pagamento no cartão no momento. Para não perder seu pedido, finalize agora via Pix!
+            </p>
+            <button type="button" class="btn btn-primary btn-block" id="switchToPixAfterCardBtn">
+              Finalizar via Pix agora ⚡
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-blue btn-block" id="submitCardBtn">
+            Finalizar Compra no Cartão
+          </button>
+        </form>
 
         <div class="checkout-actions two-cols">
           <button type="button" class="btn btn-secondary" id="backToStep2Btn">
@@ -315,6 +381,6 @@
   <!-- Toast de feedback -->
   <div class="toast" id="toast">Produto adicionado ao carrinho!</div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

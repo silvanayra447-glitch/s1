@@ -453,48 +453,30 @@ step1Form.addEventListener("submit", (e) => {
   setCheckoutStep(2);
 });
 
-// Etapa 2 -> Etapa 3 (Gera Pix na UniPay BR)
-step2Form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const zipCode = onlyDigits(document.getElementById("addrCep").value);
-  const state = document.getElementById("addrState").value.trim().toUpperCase();
-  const street = document.getElementById("addrStreet").value.trim();
-  const number = document.getElementById("addrNumber").value.trim();
-  const complement = document.getElementById("addrComplement").value.trim();
-  const neighborhood = document.getElementById("addrNeighborhood").value.trim();
-  const city = document.getElementById("addrCity").value.trim();
+let lastCheckoutPayload = null;
+let pixChargeGenerated = false;
 
-  if (zipCode.length !== 8) {
-    return showCheckoutAlert("Informe um CEP válido com 8 dígitos.");
-  }
-  if (state.length !== 2) {
-    return showCheckoutAlert("Informe a UF com 2 letras (ex: SP).");
-  }
-  if (!street || !number || !neighborhood || !city) {
-    return showCheckoutAlert("Preencha rua, número, bairro e cidade.");
-  }
+function setPaymentMethod(method) {
+  const choosePixBtn = document.getElementById("choosePixBtn");
+  const chooseCardBtn = document.getElementById("chooseCardBtn");
+  const pixPanel = document.getElementById("pixPaymentPanel");
+  const cardPanel = document.getElementById("cardPaymentPanel");
+  const cardErrorBox = document.getElementById("cardErrorBox");
 
-  const payload = {
-    customer: {
-      name: document.getElementById("custName").value.trim(),
-      email: document.getElementById("custEmail").value.trim(),
-      tax_id: onlyDigits(document.getElementById("custCpf").value),
-      phone: onlyDigits(document.getElementById("custPhone").value)
-    },
-    address: {
-      zip_code: zipCode,
-      state,
-      street,
-      number,
-      complement,
-      neighborhood,
-      city
-    },
-    items: cart.map((item) => ({ id: item.id, qty: item.qty }))
-  };
+  const isPix = method === "pix";
+  choosePixBtn?.classList.toggle("active", isPix);
+  chooseCardBtn?.classList.toggle("active", !isPix);
+  if (pixPanel) pixPanel.hidden = !isPix;
+  if (cardPanel) cardPanel.hidden = isPix;
+  if (cardErrorBox && isPix) cardErrorBox.hidden = true;
+  showCheckoutAlert("");
 
-  setCheckoutStep(3);
-  pixOrderTotal.textContent = formatBRL(getCartPixTotal());
+  if (isPix && lastCheckoutPayload && !pixChargeGenerated) {
+    generatePixCharge(lastCheckoutPayload);
+  }
+}
+
+async function generatePixCharge(payload) {
   pixStatusBadge.className = "pix-status pending";
   pixStatusBadge.textContent = "⏳ Gerando cobrança Pix...";
   pixQrImage.hidden = true;
@@ -522,6 +504,7 @@ step2Form.addEventListener("submit", async (e) => {
       throw new Error(data.message || "Não foi possível gerar a cobrança Pix.");
     }
 
+    pixChargeGenerated = true;
     const { id, pix } = data.charge;
     const copyCode = pix?.copyPaste || "";
     const qrSrc =
@@ -548,6 +531,7 @@ step2Form.addEventListener("submit", async (e) => {
 
     startPixPolling(id);
   } catch (err) {
+    pixChargeGenerated = false;
     pixStatusBadge.className = "pix-status error";
     pixStatusBadge.textContent = "❌ Erro ao gerar Pix";
     pixLoading.hidden = false;
@@ -556,6 +540,106 @@ step2Form.addEventListener("submit", async (e) => {
   } finally {
     generatePixBtn.disabled = false;
   }
+}
+
+// Etapa 2 -> Etapa 3 (Pagamento: Pix ou Cartão de Crédito)
+step2Form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const zipCode = onlyDigits(document.getElementById("addrCep").value);
+  const state = document.getElementById("addrState").value.trim().toUpperCase();
+  const street = document.getElementById("addrStreet").value.trim();
+  const number = document.getElementById("addrNumber").value.trim();
+  const complement = document.getElementById("addrComplement").value.trim();
+  const neighborhood = document.getElementById("addrNeighborhood").value.trim();
+  const city = document.getElementById("addrCity").value.trim();
+
+  if (zipCode.length !== 8) {
+    return showCheckoutAlert("Informe um CEP válido com 8 dígitos.");
+  }
+  if (state.length !== 2) {
+    return showCheckoutAlert("Informe a UF com 2 letras (ex: SP).");
+  }
+  if (!street || !number || !neighborhood || !city) {
+    return showCheckoutAlert("Preencha rua, número, bairro e cidade.");
+  }
+
+  lastCheckoutPayload = {
+    customer: {
+      name: document.getElementById("custName").value.trim(),
+      email: document.getElementById("custEmail").value.trim(),
+      tax_id: onlyDigits(document.getElementById("custCpf").value),
+      phone: onlyDigits(document.getElementById("custPhone").value)
+    },
+    address: {
+      zip_code: zipCode,
+      state,
+      street,
+      number,
+      complement,
+      neighborhood,
+      city
+    },
+    items: cart.map((item) => ({ id: item.id, qty: item.qty }))
+  };
+  pixChargeGenerated = false;
+
+  setCheckoutStep(3);
+  pixOrderTotal.textContent = formatBRL(getCartPixTotal());
+  setPaymentMethod("pix");
+});
+
+// Seleção entre Pix e Cartão de Crédito
+document.getElementById("choosePixBtn")?.addEventListener("click", () => setPaymentMethod("pix"));
+document.getElementById("chooseCardBtn")?.addEventListener("click", () => setPaymentMethod("card"));
+document.getElementById("switchToPixAfterCardBtn")?.addEventListener("click", () => setPaymentMethod("pix"));
+
+// Máscaras e envio do Cartão de Crédito (exibe erro e orienta finalizar via Pix)
+document.getElementById("cardNumber")?.addEventListener("input", (e) => {
+  const digits = onlyDigits(e.target.value).slice(0, 16);
+  e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+});
+
+document.getElementById("cardExpiry")?.addEventListener("input", (e) => {
+  const digits = onlyDigits(e.target.value).slice(0, 4);
+  e.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+});
+
+document.getElementById("cardCvv")?.addEventListener("input", (e) => {
+  e.target.value = onlyDigits(e.target.value).slice(0, 4);
+});
+
+document.getElementById("cardPaymentPanel")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showCheckoutAlert("");
+  const cardNumber = onlyDigits(document.getElementById("cardNumber").value);
+  const cardHolder = document.getElementById("cardHolder").value.trim();
+  const cardExpiry = onlyDigits(document.getElementById("cardExpiry").value);
+  const cardCvv = onlyDigits(document.getElementById("cardCvv").value);
+  const submitCardBtn = document.getElementById("submitCardBtn");
+  const cardErrorBox = document.getElementById("cardErrorBox");
+
+  if (cardNumber.length < 13) {
+    return showCheckoutAlert("Informe um número de cartão válido.");
+  }
+  if (cardHolder.length < 3) {
+    return showCheckoutAlert("Informe o nome impresso no cartão.");
+  }
+  if (cardExpiry.length !== 4) {
+    return showCheckoutAlert("Informe a validade no formato MM/AA.");
+  }
+  if (cardCvv.length < 3) {
+    return showCheckoutAlert("Informe o CVV do cartão.");
+  }
+
+  if (cardErrorBox) cardErrorBox.hidden = true;
+  submitCardBtn.disabled = true;
+  submitCardBtn.textContent = "⏳ Processando pagamento no cartão...";
+
+  await new Promise((r) => setTimeout(r, 1200));
+
+  submitCardBtn.disabled = false;
+  submitCardBtn.textContent = "Finalizar Compra no Cartão";
+  if (cardErrorBox) cardErrorBox.hidden = false;
 });
 
 function startPixPolling(chargeId) {
