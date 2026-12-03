@@ -1,12 +1,15 @@
 {
-  "rewrites": [
-    {
-      "source": "/api/checkout/pix/:id",
-      "destination": "/api/pix?id=:id"
-    },
-    {
-      "source": "/api/checkout/pix",
-      "destination": "/api/pix"
-    }
+  "version": 2,
+  "builds": [
+    { "src": "api/pix.js", "use": "@vercel/node" },
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "styles.css", "use": "@vercel/static" },
+    { "src": "app.js", "use": "@vercel/static" },
+    { "src": "assets/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api/checkout/pix/(.*)", "dest": "/api/pix.js?id=$1" },
+    { "src": "/api/checkout/pix", "dest": "/api/pix.js" },
+    { "src": "/(.*)", "dest": "/$1" }
   ]
 }
