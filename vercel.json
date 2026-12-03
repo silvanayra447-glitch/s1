@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/checkout/pix/:id",
+      "destination": "/api/pix?id=:id"
+    },
+    {
+      "source": "/api/checkout/pix",
+      "destination": "/api/pix"
+    }
+  ]
+}

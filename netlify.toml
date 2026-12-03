@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/checkout/pix/*"
+  to = "/.netlify/functions/pix?id=:splat"
+  status = 200
+
+[[redirects]]
+  from = "/api/checkout/pix"
+  to = "/.netlify/functions/pix"
+  status = 200

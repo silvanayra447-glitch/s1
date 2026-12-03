@@ -1,0 +1,9 @@
+{
+  "name": "outlet-das-eletricas",
+  "version": "1.0.0",
+  "description": "Loja Outlet das Elétricas com checkout Pix via UniPay BR",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

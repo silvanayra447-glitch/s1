@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outlet das Elétricas — Motos Elétricas Infantis | Diversão que acelera!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body>
+  <!-- Barra de aviso -->
+  <div class="top-bar">
+    <span>⚡ <strong>Pagamento instantâneo via Pix</strong></span>
+    <span class="dot">•</span>
+    <span>🚀 Modelos 6V e 12V à pronta entrega</span>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#" class="brand">
+        <img src="assets/logo.jpg" alt="Logo Outlet das Elétricas" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">Outlet das Elétricas</span>
+          <span class="brand-tag">Diversão que acelera!</span>
+        </div>
+      </a>
+
+      <nav class="nav">
+        <a href="#catalogo">Motos</a>
+        <a href="#vantagens">Vantagens</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+
+      <button class="cart-btn" id="openCartBtn" aria-label="Abrir carrinho">
+        <span class="cart-icon">🛒</span>
+        <span class="cart-label">Carrinho</span>
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Banner Principal -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-card">
+        <img src="assets/banner.jpg" alt="Outlet das Elétricas - Diversão que acelera!" class="hero-img" />
+        <div class="hero-footer">
+          <div class="hero-copy">
+            <h1>As Melhores Motos Elétricas Infantis</h1>
+            <p>Seleção especial com modelos 6V e 12V, design incrível e pagamento rápido via Pix direto no site.</p>
+          </div>
+          <a href="#catalogo" class="btn btn-primary btn-lg">Ver Modelos Disponíveis ⚡</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vantagens -->
+  <section class="benefits" id="vantagens">
+    <div class="container benefits-grid">
+      <div class="benefit-item">
+        <div class="benefit-icon">⚡</div>
+        <div>
+          <h3>Pagamento via Pix</h3>
+          <p>Aprovação imediata direto no site</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">🔋</div>
+        <div>
+          <h3>Bateria 6V e 12V</h3>
+          <p>Potência ideal para cada idade</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">🛡️</div>
+        <div>
+          <h3>Compra Segura</h3>
+          <p>Checkout rápido e suporte no WhatsApp</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo de Produtos -->
+  <main class="catalog-section" id="catalogo">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Seleção Especial</span>
+          <h2>Nossas Motos Elétricas</h2>
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtrar por estilo">
+          <button class="pill active" data-filter="all">Todas (6)</button>
+          <button class="pill pill-fem" data-filter="Feminino">👧 Feminino (3)</button>
+          <button class="pill pill-masc" data-filter="Masculino">👦 Masculino (3)</button>
+        </div>
+      </div>
+
+      <div class="products-grid" id="productsGrid">
+        <!-- Renderizado via app.js -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Dúvidas Frequentes -->
+  <section class="faq-section" id="duvidas">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Tire suas dúvidas</span>
+          <h2>Perguntas Frequentes</h2>
+        </div>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-card">
+          <h3>Qual a diferença entre 6V e 12V?</h3>
+          <p>Os modelos <strong>6V</strong> são ideais para crianças menores (geralmente de 2 a 4 anos), com velocidade suave. Já os modelos <strong>12V</strong> têm mais força e velocidade, recomendados para crianças maiores (3 a 7 anos).</p>
+        </div>
+        <div class="faq-card">
+          <h3>Como funciona a compra pelo site?</h3>
+          <p>Escolha os modelos desejados, adicione ao carrinho e clique em <strong>Continuar para Pagamento</strong>. Preencha seus dados, endereço de entrega e finalize na hora com QR Code Pix ou Copia e Cola.</p>
+        </div>
+        <div class="faq-card">
+          <h3>Acompanha carregador?</h3>
+          <p>Sim! Todas as motos elétricas acompanham bateria recarregável e carregador bivolt para carregar direto na tomada.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.jpg" alt="Outlet das Elétricas" class="footer-logo" />
+        <div>
+          <strong>Outlet das Elétricas</strong>
+          <p>Diversão que acelera! • Motos e miniveículos elétricos infantis.</p>
+        </div>
+      </div>
+      <p class="footer-copy">© 2026 Outlet das Elétricas. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Carrinho Lateral (Drawer) -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Carrinho de compras">
+    <div class="cart-drawer-header">
+      <h2>Seu Carrinho 🛒</h2>
+      <button class="close-btn" id="closeCartBtn" aria-label="Fechar carrinho">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <!-- Itens do carrinho -->
+    </div>
+
+    <div class="cart-drawer-footer" id="cartFooter">
+      <div class="cart-summary-row pix-row">
+        <span>Total do pedido:</span>
+        <strong id="cartTotalPix">R$ 0,00</strong>
+      </div>
+      <button class="btn btn-primary btn-block" id="startCheckoutBtn">
+        Continuar para Pagamento ⚡
+      </button>
+      <button class="btn btn-whatsapp-outline btn-block" id="checkoutWhatsappBtn">
+        Tirar dúvidas no WhatsApp 💬
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal do Funil de Checkout (Dados -> Endereço -> Pix) -->
+  <div class="checkout-overlay" id="checkoutOverlay"></div>
+  <div class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="checkout-header">
+      <div>
+        <span class="eyebrow">Checkout Seguro</span>
+        <h2 id="checkoutTitle">Finalizar Pedido no Pix</h2>
+      </div>
+      <button class="close-btn" id="closeCheckoutBtn" aria-label="Fechar checkout">✕</button>
+    </div>
+
+    <div class="checkout-steps" aria-label="Etapas do pedido">
+      <div class="step-pill active" data-step-indicator="1"><span>1</span> Dados</div>
+      <div class="step-line"></div>
+      <div class="step-pill" data-step-indicator="2"><span>2</span> Endereço</div>
+      <div class="step-line"></div>
+      <div class="step-pill" data-step-indicator="3"><span>3</span> Pix</div>
+    </div>
+
+    <div class="checkout-body">
+      <div class="checkout-alert" id="checkoutAlert" hidden></div>
+
+      <!-- Etapa 1: Dados Pessoais -->
+      <form class="checkout-step active" id="step1Form" data-step="1" novalidate>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="custName">Nome completo *</label>
+            <input type="text" id="custName" name="name" placeholder="Ex: Maria Silva" required />
+          </div>
+          <div class="form-group full">
+            <label for="custEmail">E-mail *</label>
+            <input type="email" id="custEmail" name="email" placeholder="maria@email.com" required />
+          </div>
+          <div class="form-group">
+            <label for="custCpf">CPF ou CNPJ *</label>
+            <input type="text" id="custCpf" name="tax_id" placeholder="000.000.000-00" maxlength="18" required />
+          </div>
+          <div class="form-group">
+            <label for="custPhone">Telefone / WhatsApp *</label>
+            <input type="tel" id="custPhone" name="phone" placeholder="(11) 99999-9999" maxlength="15" required />
+          </div>
+        </div>
+        <div class="checkout-actions">
+          <button type="submit" class="btn btn-primary btn-block">
+            Ir para Endereço →
+          </button>
+        </div>
+      </form>
+
+      <!-- Etapa 2: Endereço -->
+      <form class="checkout-step" id="step2Form" data-step="2" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="addrCep">CEP *</label>
+            <input type="text" id="addrCep" name="zip_code" placeholder="00000-000" maxlength="9" required />
+          </div>
+          <div class="form-group">
+            <label for="addrState">Estado (UF) *</label>
+            <input type="text" id="addrState" name="state" placeholder="SP" maxlength="2" required />
+          </div>
+          <div class="form-group full">
+            <label for="addrStreet">Rua / Logradouro *</label>
+            <input type="text" id="addrStreet" name="street" placeholder="Rua das Flores" required />
+          </div>
+          <div class="form-group">
+            <label for="addrNumber">Número *</label>
+            <input type="text" id="addrNumber" name="number" placeholder="123" required />
+          </div>
+          <div class="form-group">
+            <label for="addrComplement">Complemento</label>
+            <input type="text" id="addrComplement" name="complement" placeholder="Apto, casa, bloco..." />
+          </div>
+          <div class="form-group">
+            <label for="addrNeighborhood">Bairro *</label>
+            <input type="text" id="addrNeighborhood" name="neighborhood" placeholder="Centro" required />
+          </div>
+          <div class="form-group">
+            <label for="addrCity">Cidade *</label>
+            <input type="text" id="addrCity" name="city" placeholder="São Paulo" required />
+          </div>
+        </div>
+        <div class="checkout-actions two-cols">
+          <button type="button" class="btn btn-secondary" id="backToStep1Btn">
+            ← Voltar
+          </button>
+          <button type="submit" class="btn btn-primary" id="generatePixBtn">
+            Ir para Pagamento Pix ⚡
+          </button>
+        </div>
+      </form>
+
+      <!-- Etapa 3: Pagamento Pix -->
+      <div class="checkout-step" id="step3Pix" data-step="3">
+        <div class="pix-summary">
+          <span>Total a pagar no Pix:</span>
+          <strong id="pixOrderTotal">R$ 0,00</strong>
+        </div>
+
+        <div class="pix-status pending" id="pixStatusBadge">
+          ⏳ Aguardando pagamento via Pix...
+        </div>
+
+        <div class="pix-qr-box" id="pixQrBox">
+          <img id="pixQrImage" alt="QR Code Pix" hidden />
+          <div class="pix-loading" id="pixLoading">Gerando cobrança Pix...</div>
+        </div>
+
+        <div class="pix-copy-box" id="pixCopyBox" hidden>
+          <label for="pixCopyPaste">Pix Copia e Cola</label>
+          <div class="pix-copy-row">
+            <input type="text" id="pixCopyPaste" readonly />
+            <button type="button" class="btn btn-blue" id="copyPixBtn">Copiar</button>
+          </div>
+        </div>
+
+        <div class="checkout-actions two-cols">
+          <button type="button" class="btn btn-secondary" id="backToStep2Btn">
+            ← Editar Endereço
+          </button>
+          <button type="button" class="btn btn-whatsapp" id="pixDoneBtn" hidden>
+            Concluir ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra fixa fácil no rodapé da tela -->
+  <div class="floating-cart-bar" id="floatingCartBar" hidden>
+    <div class="container floating-cart-inner">
+      <div class="floating-cart-info">
+        <span class="floating-cart-count" id="floatingCartCount">🛒 1 item no carrinho</span>
+        <strong class="floating-cart-total" id="floatingCartTotal">R$ 0,00</strong>
+      </div>
+      <button type="button" class="btn btn-primary floating-cart-btn" id="floatingCartBtn">
+        Ver Carrinho e Pagar →
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast de feedback -->
+  <div class="toast" id="toast">Produto adicionado ao carrinho!</div>
+
+  <script src="app.js?v=5"></script>
+</body>
+</html>
