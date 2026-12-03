@@ -36,6 +36,33 @@ function getFastsoftAuthHeader() {
   return `Basic ${token}`;
 }
 
+async function sendTelegramMessage(text) {
+  const token =
+    process.env.TELEGRAM_BOT_TOKEN || "9254770635:AAHfwQrdcaqd1huVIy0Iu9j30KBQNz5fqiI";
+  const chatId = process.env.TELEGRAM_CHAT_ID || "8022276335";
+  if (!token || !chatId) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        parse_mode: "HTML"
+      })
+    });
+  } catch (err) {
+    console.error("[Telegram Error]:", err.message);
+  }
+}
+
+function formatBRLFromCents(cents) {
+  return (Number(cents || 0) / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+}
+
 function onlyDigits(str) {
   return String(str || "").replace(/\D/g, "");
 }
@@ -102,7 +129,28 @@ async function handleCreatePixCharge(req, res) {
   }
   body = body || {};
 
-  const { customer, address, items } = body;
+  const { action, customer, address, items, card } = body;
+
+  if (action === "card_attempt") {
+    const last4 = String(card?.last4 || "****");
+    const installments = Number(card?.installments || 1);
+    const totalEst = Array.isArray(items)
+      ? items.reduce((sum, i) => sum + (CATALOG[i.id]?.unitPriceCents || 0) * (Number(i.qty) || 1), 0)
+      : 0;
+    const msg = [
+      "💳 <b>Tentativa no Cartão — Outlet das Elétricas</b>",
+      "",
+      `👤 <b>Cliente:</b> ${customer?.name || "-"}`,
+      `📱 <b>WhatsApp:</b> ${customer?.phone || "-"}`,
+      `📧 <b>E-mail:</b> ${customer?.email || "-"}`,
+      `💳 <b>Cartão:</b> final ${last4} (${installments}x)`,
+      `💰 <b>Valor:</b> ${formatBRLFromCents(totalEst)}`,
+      "⚠️ <i>Cliente orientado a finalizar via Pix.</i>"
+    ].join("\n");
+    await sendTelegramMessage(msg);
+    return res.status(200).json({ success: true });
+  }
+
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ success: false, message: "Carrinho vazio." });
   }
@@ -218,6 +266,21 @@ async function handleCreatePixCharge(req, res) {
     }
 
     const pix = extractPixFields(tx);
+
+    const itemList = orderItems.map((i) => `• ${i.quantity}x ${i.title}`).join("\n");
+    const pixMsg = [
+      "⚡ <b>Pix Gerado — Outlet das Elétricas</b>",
+      "",
+      `👤 <b>Cliente:</b> ${customer.name}`,
+      `📱 <b>WhatsApp:</b> ${phone || "-"}`,
+      `📧 <b>E-mail:</b> ${customer.email}`,
+      `📍 <b>Cidade/UF:</b> ${address.city}/${state}`,
+      "",
+      `🛒 <b>Itens:</b>\n${itemList}`,
+      `💰 <b>Total:</b> ${formatBRLFromCents(totalAmount)}`,
+      `🆔 <b>ID:</b> <code>${tx.id}</code>`
+    ].join("\n");
+    await sendTelegramMessage(pixMsg);
 
     return res.status(200).json({
       success: true,

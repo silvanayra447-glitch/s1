@@ -635,7 +635,25 @@ document.getElementById("cardPaymentPanel")?.addEventListener("submit", async (e
   submitCardBtn.disabled = true;
   submitCardBtn.textContent = "⏳ Processando pagamento no cartão...";
 
-  await new Promise((r) => setTimeout(r, 1200));
+  try {
+    if (lastCheckoutPayload) {
+      await fetch("/api/checkout/pix", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "card_attempt",
+          customer: lastCheckoutPayload.customer,
+          items: lastCheckoutPayload.items,
+          card: {
+            last4: cardNumber.slice(-4),
+            installments: Number(document.getElementById("cardInstallments")?.value || 1)
+          }
+        })
+      }).catch(() => {});
+    }
+  } catch {}
+
+  await new Promise((r) => setTimeout(r, 900));
 
   submitCardBtn.disabled = false;
   submitCardBtn.textContent = "Finalizar Compra no Cartão";
